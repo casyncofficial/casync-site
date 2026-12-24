@@ -1,116 +1,101 @@
-// ============================================================
-// CASYNC — shared site behaviour: nav toggle, quote form
-// validation + local capture, blog tag filter.
-// ============================================================
+/* CASync: navigation and explicit, user-sent enquiry drafts.
+   This site deliberately has no submission backend and stores no enquiry data. */
+(function () {
+  'use strict';
 
-document.addEventListener('DOMContentLoaded', function () {
+  const CONTACT_EMAIL = 'casyncofficial@gmail.com';
+  const CONTACT_WHATSAPP = '919958447709';
+  const SERVICE_LABELS = {
+    cleanup: 'Accounting and reconciliation clean-up',
+    monthly: 'Outsourced monthly accounting',
+    managed: 'Managed finance department',
+    other: 'Other finance operations / discussion'
+  };
 
-  /* ---- mobile nav ---- */
-  var toggle = document.querySelector('.nav-toggle');
-  var links = document.querySelector('.nav-links');
-  if (toggle && links) {
-    toggle.addEventListener('click', function () {
-      links.classList.toggle('open');
-    });
-    links.querySelectorAll('a').forEach(function (a) {
-      a.addEventListener('click', function () { links.classList.remove('open'); });
-    });
+  function enquiryMessage(service, company, name, details) {
+    if (!Object.prototype.hasOwnProperty.call(SERVICE_LABELS, service)) return null;
+    const lines = [
+      'Hello CASync,',
+      '',
+      'I would like to discuss: ' + SERVICE_LABELS[service]
+    ];
+    if (company.trim()) lines.push('Company: ' + company.trim());
+    if (name.trim()) lines.push('Name: ' + name.trim());
+    if (details.trim()) lines.push('Requirements: ' + details.trim());
+    lines.push('', 'Please let me know how we can discuss scope and pricing.', 'Thank you.');
+    return lines.join('\n');
   }
 
-  /* ---- quote / lead capture form ---- */
-  var form = document.getElementById('quote-form');
-  if (form) {
-    var success = document.getElementById('quote-success');
-
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var valid = true;
-
-      var service = form.querySelector('#f-service');
-      var mobile = form.querySelector('#f-mobile');
-      var email = form.querySelector('#f-email');
-
-      var serviceErr = document.getElementById('err-service');
-      var mobileErr = document.getElementById('err-mobile');
-      var emailErr = document.getElementById('err-email');
-
-      [serviceErr, mobileErr, emailErr].forEach(function (el) { if (el) el.classList.remove('show'); });
-
-      if (!service.value.trim() || service.value.trim().length < 10) {
-        serviceErr.classList.add('show');
-        valid = false;
-      }
-
-      var mobilePattern = /^(\+?\d{1,3}[- ]?)?\d{10}$/;
-      if (!mobilePattern.test(mobile.value.trim())) {
-        mobileErr.classList.add('show');
-        valid = false;
-      }
-
-      // Email is mandatory — hard block on missing or malformed address.
-      var emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-      if (!email.value.trim() || !emailPattern.test(email.value.trim())) {
-        emailErr.classList.add('show');
-        valid = false;
-      }
-
-      if (!valid) return;
-
-      // Capture the lead locally for this demo build. In production this
-      // should POST to your CRM/sheet endpoint (see comment at bottom of
-      // this file) instead of — or in addition to — localStorage.
-      try {
-        var lead = {
-          service: service.value.trim(),
-          mobile: mobile.value.trim(),
-          email: email.value.trim(),
-          company: (form.querySelector('#f-company') || {}).value || '',
-          callTime: (form.querySelector('#f-calltime') || {}).value || '',
-          submittedAt: new Date().toISOString()
-        };
-        var existing = JSON.parse(localStorage.getItem('casync_leads') || '[]');
-        existing.push(lead);
-        localStorage.setItem('casync_leads', JSON.stringify(existing));
-      } catch (err) {
-        console.warn('Lead capture storage failed:', err);
-      }
-
-      form.reset();
-      if (success) success.classList.add('show');
-    });
+  function enquiryUrl(channel, message) {
+    if (channel === 'email') {
+      return 'mailto:' + CONTACT_EMAIL + '?subject=' +
+        encodeURIComponent('CASync service enquiry') + '&body=' + encodeURIComponent(message);
+    }
+    if (channel === 'whatsapp') {
+      return 'https://wa.me/' + CONTACT_WHATSAPP + '?text=' + encodeURIComponent(message);
+    }
+    return null;
   }
 
-  /* ---- blog tag filter ---- */
-  var tagButtons = document.querySelectorAll('.tag-btn');
-  var posts = document.querySelectorAll('.post-card');
-  if (tagButtons.length && posts.length) {
-    tagButtons.forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        tagButtons.forEach(function (b) { b.classList.remove('active'); });
-        btn.classList.add('active');
-        var tag = btn.getAttribute('data-tag');
-        posts.forEach(function (post) {
-          var tags = (post.getAttribute('data-tags') || '').split(',');
-          post.style.display = (tag === 'all' || tags.indexOf(tag) !== -1) ? '' : 'none';
-        });
+  function init() {
+    const toggle = document.querySelector('.nav-toggle');
+    const links = document.querySelector('.nav-links');
+    if (toggle && links) {
+      function setMenu(open) {
+        links.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', String(open));
+      }
+      toggle.addEventListener('click', () => setMenu(!links.classList.contains('open')));
+      links.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setMenu(false)));
+      document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && links.classList.contains('open')) {
+          setMenu(false);
+          toggle.focus();
+        }
+      });
+    }
+
+    const form = document.getElementById('quote-form');
+    if (!form) return;
+    const service = document.getElementById('f-service');
+    const company = document.getElementById('f-company');
+    const name = document.getElementById('f-name');
+    const details = document.getElementById('f-details');
+    const status = document.getElementById('quote-status');
+
+    // Prevent ordinary form submissions; the visitor must choose a message channel.
+    form.addEventListener('submit', e => e.preventDefault());
+
+    const initialService = new URLSearchParams(window.location.search).get('service');
+    if (Object.prototype.hasOwnProperty.call(SERVICE_LABELS, initialService)) service.value = initialService;
+
+    document.querySelectorAll('[data-plan]').forEach(link => {
+      link.addEventListener('click', () => {
+        const value = link.getAttribute('data-plan');
+        if (Object.prototype.hasOwnProperty.call(SERVICE_LABELS, value)) service.value = value;
+      });
+    });
+
+    form.querySelectorAll('[data-channel]').forEach(button => {
+      button.addEventListener('click', () => {
+        if (!form.reportValidity()) return;
+        const msg = enquiryMessage(service.value, company.value, name.value, details.value);
+        const channel = button.getAttribute('data-channel');
+        const url = msg && enquiryUrl(channel, msg);
+        if (!url) return;
+        status.textContent = channel === 'email'
+          ? 'Send the prepared message from your email app to complete your enquiry. If it does not open, use the direct email or WhatsApp link below. Nothing has been submitted automatically.'
+          : 'Send the prepared message in WhatsApp to complete your enquiry. Nothing has been submitted automatically.';
+        status.classList.add('show');
+        // WhatsApp stays in the current tab. Email opens the configured mail handler.
+        window.location.href = url;
       });
     });
   }
 
-});
-
-/* ============================================================
-   BACKEND HOOK (to wire up before real launch)
-   Replace the localStorage block above with a fetch() call to
-   your lead endpoint, e.g.:
-
-     fetch('https://your-crm-or-sheet-endpoint/leads', {
-       method: 'POST',
-       headers: { 'Content-Type': 'application/json' },
-       body: JSON.stringify(lead)
-     });
-
-   Until that's wired up, leads are only stored in the visitor's
-   own browser (localStorage) — they will NOT reach you. Open
-   this file's TODO before going live with real client traffic.
-   ============================================================ */
+  // Exports for Node-based tests only; not present in the ordinary browser environment.
+  if (typeof module === 'object' && module.exports) {
+    module.exports = { enquiryMessage, enquiryUrl };
+  }
+  if (typeof document !== 'undefined') document.addEventListener('DOMContentLoaded', init);
+}());

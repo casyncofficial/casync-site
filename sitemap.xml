@@ -1,24 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://casync.in/</loc>
-  </url>
-  <url>
-    <loc>https://casync.in/india.html</loc>
-  </url>
-  <url>
-    <loc>https://casync.in/global.html</loc>
-  </url>
-  <url>
-    <loc>https://casync.in/ask-expert.html</loc>
-  </url>
-  <url>
-    <loc>https://casync.in/about.html</loc>
-  </url>
-  <url>
-    <loc>https://casync.in/post-india-gst-cashflow.html</loc>
-  </url>
-  <url>
-    <loc>https://casync.in/post-global-tesla-earnings-quality.html</loc>
-  </url>
+  <url><loc>https://casync.in/</loc></url>
+  <url><loc>https://casync.in/services.html</loc></url>
+  <url><loc>https://casync.in/pricing.html</loc></url>
+  <url><loc>https://casync.in/blog.html</loc></url>
+  <url><loc>https://casync.in/privacy.html</loc></url>
 </urlset>
