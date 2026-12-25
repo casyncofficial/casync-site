@@ -6,6 +6,7 @@
   const CONTACT_EMAIL = 'casyncofficial@gmail.com';
   const CONTACT_WHATSAPP = '919958447709';
   const SERVICE_LABELS = {
+    healthcheck: 'Financial Health Check',
     cleanup: 'Accounting and reconciliation clean-up',
     monthly: 'Outsourced monthly accounting',
     managed: 'Managed finance department',
