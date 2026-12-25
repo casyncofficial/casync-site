@@ -42,8 +42,10 @@
         <div class="q-submit">
           <button type="button" data-channel="email" class="button button-mint">Open email draft</button>
           <button type="button" data-channel="whatsapp" class="button button-outline-light">Open WhatsApp chat</button>
+          <button type="button" data-channel="copy" class="button button-outline-light">Copy enquiry text</button>
         </div>
         <p class="q-success" id="quote-status" role="status" aria-live="polite"></p>
+        <div class="q-field" id="copy-fallback" hidden><label for="copy-enquiry">Prepared message (copy into your own email or WhatsApp)</label><textarea id="copy-enquiry" readonly></textarea></div>
       </form>
       <div class="direct-contact">
         <p>Prefer to contact us directly?</p>
