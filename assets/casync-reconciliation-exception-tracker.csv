@@ -1,0 +1,4 @@
+Reference,Account type,Counterparty (dummy),Record date,Ledger amount INR,Statement amount INR,Difference INR,Status,Owner,Next action,Target date
+EXAMPLE-001,Vendor,Example Vendor A,2026-12-01,25000,24500,500,Open,Finance reviewer,Investigate adjustment,2026-12-31
+EXAMPLE-002,Bank,Example bank entry,2026-12-02,0,1250,-1250,Open,Finance reviewer,Check missing charge or posting,2026-12-31
+,,,,,,,,,,

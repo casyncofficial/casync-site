@@ -12,7 +12,7 @@
     other: 'Other finance operations / discussion'
   };
 
-  function enquiryMessage(service, company, name, details) {
+  function enquiryMessage(service, company, name, details, source) {
     if (!Object.prototype.hasOwnProperty.call(SERVICE_LABELS, service)) return null;
     const lines = [
       'Hello CASync,',
@@ -22,6 +22,7 @@
     if (company.trim()) lines.push('Company: ' + company.trim());
     if (name.trim()) lines.push('Name: ' + name.trim());
     if (details.trim()) lines.push('Requirements: ' + details.trim());
+    if (source === 'linkedin' || source === 'website') lines.push('How I found CASync: ' + (source === 'linkedin' ? 'LinkedIn' : 'Website resource'));
     lines.push('', 'Please let me know how we can discuss scope and pricing.', 'Thank you.');
     return lines.join('\n');
   }
@@ -55,6 +56,19 @@
       });
     }
 
+    const hours = document.getElementById('workload-hours');
+    const rate = document.getElementById('workload-rate');
+    const result = document.getElementById('workload-output');
+    if (hours && rate && result) {
+      const format = new Intl.NumberFormat('en-IN', {style:'currency', currency:'INR', maximumFractionDigits:0});
+      const calculate = () => {
+        const h = hours.valueAsNumber, r = rate.valueAsNumber;
+        result.textContent = hours.validity.valid && rate.validity.valid && Number.isFinite(h) && Number.isFinite(r) ? format.format(h * r) : 'Enter valid amounts';
+      };
+      hours.addEventListener('input', calculate);
+      rate.addEventListener('input', calculate);
+      calculate();
+    }
     const form = document.getElementById('quote-form');
     if (!form) return;
     const service = document.getElementById('f-service');
@@ -66,7 +80,9 @@
     // Prevent ordinary form submissions; the visitor must choose a message channel.
     form.addEventListener('submit', e => e.preventDefault());
 
-    const initialService = new URLSearchParams(window.location.search).get('service');
+    const params = new URLSearchParams(window.location.search);
+    const initialService = params.get('service');
+    const source = params.get('utm_source');
     if (Object.prototype.hasOwnProperty.call(SERVICE_LABELS, initialService)) service.value = initialService;
 
     document.querySelectorAll('[data-plan]').forEach(link => {
@@ -79,8 +95,26 @@
     form.querySelectorAll('[data-channel]').forEach(button => {
       button.addEventListener('click', () => {
         if (!form.reportValidity()) return;
-        const msg = enquiryMessage(service.value, company.value, name.value, details.value);
+        const msg = enquiryMessage(service.value, company.value, name.value, details.value, source);
         const channel = button.getAttribute('data-channel');
+        if (channel === 'copy' && msg) {
+          const box = document.getElementById('copy-fallback');
+          const field = document.getElementById('copy-enquiry');
+          if (box && field) {
+            box.hidden = false;
+            field.value = msg;
+            field.focus();
+            field.select();
+            status.textContent = 'Copy the selected text and send it to the business email or WhatsApp below. Nothing has been submitted.';
+            status.classList.add('show');
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(msg).then(() => {
+                status.textContent = 'Copied. Paste the message into your email or WhatsApp and send it. Nothing has been submitted.';
+              }).catch(() => {});
+            }
+          }
+          return;
+        }
         const url = msg && enquiryUrl(channel, msg);
         if (!url) return;
         status.textContent = channel === 'email'
