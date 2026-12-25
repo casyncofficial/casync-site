@@ -13,6 +13,8 @@
     other: 'Other finance operations / discussion'
   };
 
+  const SOURCE_LABELS = Object.freeze({chatgpt:'ChatGPT', google:'Google', gemini:'Gemini', perplexity:'Perplexity', linkedin:'LinkedIn', website:'Website resource', referral:'Referral', other:'Other'});
+
   function enquiryMessage(service, company, name, details, source) {
     if (!Object.prototype.hasOwnProperty.call(SERVICE_LABELS, service)) return null;
     const lines = [
@@ -23,7 +25,7 @@
     if (company.trim()) lines.push('Company: ' + company.trim());
     if (name.trim()) lines.push('Name: ' + name.trim());
     if (details.trim()) lines.push('Requirements: ' + details.trim());
-    if (source === 'linkedin' || source === 'website') lines.push('How I found CASync: ' + (source === 'linkedin' ? 'LinkedIn' : 'Website resource'));
+    if (Object.prototype.hasOwnProperty.call(SOURCE_LABELS, source)) lines.push('How I found CASync: ' + SOURCE_LABELS[source]);
     lines.push('', 'Please let me know how we can discuss scope and pricing.', 'Thank you.');
     return lines.join('\n');
   }
@@ -70,6 +72,21 @@
       rate.addEventListener('input', calculate);
       calculate();
     }
+    // Carry only a recognized, non-personal discovery source to same-site quote links.
+    // No storage, referrer collection, external request or automatic submission.
+    const params = new URLSearchParams(window.location.search);
+    const sourceParam = params.get('utm_source');
+    const normalizedSource = sourceParam === 'chatgpt.com' ? 'chatgpt' : sourceParam;
+    if (Object.prototype.hasOwnProperty.call(SOURCE_LABELS, normalizedSource)) {
+      document.querySelectorAll('a[href]').forEach(link => {
+        try {
+          const url = new URL(link.getAttribute('href'), window.location.href);
+          if (url.origin !== window.location.origin || url.pathname !== '/pricing.html') return;
+          url.searchParams.set('utm_source', normalizedSource);
+          link.setAttribute('href', url.pathname + url.search + url.hash);
+        } catch (_) { /* Invalid URLs are left unchanged. */ }
+      });
+    }
     const form = document.getElementById('quote-form');
     if (!form) return;
     const service = document.getElementById('f-service');
@@ -81,9 +98,9 @@
     // Prevent ordinary form submissions; the visitor must choose a message channel.
     form.addEventListener('submit', e => e.preventDefault());
 
-    const params = new URLSearchParams(window.location.search);
     const initialService = params.get('service');
-    const source = params.get('utm_source');
+    const sourceField = document.getElementById('f-source');
+    if (sourceField && Object.prototype.hasOwnProperty.call(SOURCE_LABELS, normalizedSource)) sourceField.value = normalizedSource;
     if (Object.prototype.hasOwnProperty.call(SERVICE_LABELS, initialService)) service.value = initialService;
 
     document.querySelectorAll('[data-plan]').forEach(link => {
@@ -96,7 +113,7 @@
     form.querySelectorAll('[data-channel]').forEach(button => {
       button.addEventListener('click', () => {
         if (!form.reportValidity()) return;
-        const msg = enquiryMessage(service.value, company.value, name.value, details.value, source);
+        const msg = enquiryMessage(service.value, company.value, name.value, details.value, sourceField ? sourceField.value : normalizedSource);
         const channel = button.getAttribute('data-channel');
         if (channel === 'copy' && msg) {
           const box = document.getElementById('copy-fallback');
