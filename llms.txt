@@ -1,0 +1,25 @@
+# CASync
+
+> CASync provides outsourced accounting and finance operations for Indian businesses and self-paced AI learning packs for finance professionals.
+
+Official website: https://casync.in/
+
+## Public resources
+- [CASync | Outsourced Accounting & Finance Operations for Indian Businesses](https://casync.in/): Outsourced accounting, reconciliation, AP/AR and management reporting for Indian businesses. Start with a one-time clean-up or monthly finance support.
+- [CASync Services | Accounting, Reconciliation, AP and AR](https://casync.in/services.html): Finance and accounting outsourcing, vendor and bank reconciliation, reporting, compliance data and other scoped finance operations.
+- [Financial Health Check for Indian SMEs | CASync | From ₹4,999](https://casync.in/financial-health-check.html): Find potential duplicate payments, overdue receivables and bank or GST matching exceptions with CASync's scoped financial health check. Starting at ₹4,999.
+- [CASync Pricing | Clean-up, Monthly Accounting and Managed Finance](https://casync.in/pricing.html): Transparent starting prices: accounting clean-up, monthly accounting and managed finance operations. Request a written quote through email or WhatsApp.
+- [CASync Resources | Finance Operations Checklists](https://casync.in/blog.html): Practical accounting and reconciliation checklists and clearly labelled historical tax-period resources.
+- [CASync | Enquiry privacy notice](https://casync.in/privacy.html): How CASync handles initial email and WhatsApp enquiries.
+- [CASync | Data protection and security contact](https://casync.in/security.html): Read how CASync minimises information collected by the public website, and how to report a security concern.
+- [How to identify potential duplicate supplier payments | CASync](https://casync.in/duplicate-payment-checklist.html): A practical six-step checklist for Indian SMEs and manufacturers to review repeat supplier invoices, duplicate payments and exceptions.
+- [Bank reconciliation checklist for small businesses | CASync](https://casync.in/bank-reconciliation-checklist.html): How to compare bank and accounting ledger exports, categorize unmatched items and prepare an actionable reconciliation register.
+- [Accounts receivable ageing checklist for Indian SMEs | CASync](https://casync.in/receivables-ageing-checklist.html): Build a reliable customer outstanding and ageing report, prioritize collection follow-up and distinguish disputes from overdue balances.
+- [CASync Knowledge Centre | Free accounting procedures & finance guides](https://casync.in/knowledge.html): 24 free accounting and finance procedures with journal examples, reconciliation, AP, AR, GST, reporting and AI controls for Indian businesses.
+- [CASync Academy | AI courses for accounting & finance](https://casync.in/academy.html): Self-paced AI for Accounting, AP/AR & Reconciliation, and Financial Reporting & Close courses with fictional practice datasets and worked answers. Introductory fees from ₹999.
+
+## Important context
+- Course enrolment is manual through email or WhatsApp; fees are introductory and confirmed before purchase.
+- Educational information is not professional advice; confirm applicable tax and reporting rules with a qualified professional.
+- Older tax-period archive pages are not current guidance.
+- Sitemap: https://casync.in/sitemap.xml
