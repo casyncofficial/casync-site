@@ -202,7 +202,7 @@ button{cursor:pointer}
   .section{padding:70px 0}
   .catalog-grid{grid-template-columns:repeat(2,1fr)}
 }
-@media(max-width:780px){
+@media(max-width:1060px){
   .container{width:calc(100% - 36px)}
   .nav{min-height:70px}.nav-toggle{display:block;margin-left:auto}.desktop-cta{display:none}
   .nav-links{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;align-items:stretch;background:var(--paper);border-bottom:1px solid var(--line);padding:16px 18px 22px;gap:0;box-shadow:var(--shadow)}
