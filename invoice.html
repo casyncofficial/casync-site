@@ -16,11 +16,11 @@ Purchases
 Prepaid expenses</textarea><datalist id="choices"></datalist>
 <p>Register columns in download order. Remove or rearrange comma-separated names. PAN and bank fields are excluded by default. The GST and journal sheets have fixed columns.</p><textarea id="columns"></textarea><button id="all" class="alt">Include all fields</button> <button id="reset" class="alt">Restore defaults</button></details>
 <div id="work" hidden><div class="grid"><section id="source"><h2 id="name"></h2><div id="images"></div><pre id="raw"></pre></section>
-<section><h2>1 · Check the invoice</h2><small>Compare with the original. Blank taxes count as zero. Enter amounts without currency symbols.</small><div id="fields"></div>
+<section><h2>1 · Check the invoice</h2><small>Compare with the original. Blank taxes count as zero. INR, ₹ and Rs. amounts are supported. If an amount is unclear or repeated, check the original and enter the correct value before approval.</small><div id="fields"></div>
 <h2>2 · Allocate taxable value</h2><p>Ledger, amount and optional cost centre</p><div id="lines"></div><button id="split" class="alt">+ Split amount</button>
 <p><label><input type="checkbox" id="remember"> Suggest this ledger for the same description in this batch (single allocation)</label></p>
 <select id="tax" aria-label="Tax treatment"><option value="">Choose tax treatment</option><option>Input tax</option><option>Non-creditable tax</option><option>No tax</option></select>
 <h2>3 · Review draft journal</h2><pre id="journal"></pre><p id="issue" role="status"></p><div class="row"><button id="approve">Approve for Excel</button><button class="alt" id="skip">Skip file</button></div></section></div></div>
 <section id="empty"><h2>First time here?</h2>Choose <b>Try a sample</b>, enter Professional fees as the ledger and choose Input tax. Check the ₹11,800 journal, approve it and download the workbook.</section>
 <div id="history"></div><small>Drafts for positive purchase invoices in INR only. Check dates, tax eligibility, withholding and ledger treatment separately. This version does not extract item tables or validate bank ownership.</small></main>
-<script src="invoice-v2.js" integrity="sha384-h+XlhtHmZiJRZnxkgRI5ik2JH3Yby+cSNRIsidJa45t9fHgOj5ozC1re++ETuAIB" defer></script></html>
+<script src="invoice-v2.js?v=20261227-amounts" integrity="sha384-fQyUovZcxwSjhBzLmV7HFx5rkGCfqrrdWvHUt9eqBtWHsNFubbdsP3J4sEHhxb+F" defer></script></html>
