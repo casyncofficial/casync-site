@@ -58,11 +58,34 @@ function line(amount='',ledger=''){
  r.children[0].value=ledger;r.children[1].value=amount;r.lastChild.onclick=()=>{r.remove();validate()};$('lines').append(r)
 }
 $('split').onclick=()=>{line();validate()}
+// Parse the entire amount, never a matching numeric suffix. Only INR invoices are supported.
+function parseAmount(raw){
+ let s=raw.trim().replace(/[\u00a0\u202f]/g,' ')
+ const currency='(?:INR|Rs\\.?|₹)'
+ const prefix=new RegExp('^'+currency+'[ \\t]*','i'),suffix=new RegExp('[ \\t]*'+currency+'$','i')
+ let sign=''
+ if(s.startsWith('-')){sign='-';s=s.slice(1).trimStart()}
+ if(prefix.test(s)){s=s.replace(prefix,'');if(s.startsWith('-')&&!sign){sign='-';s=s.slice(1).trimStart()}}
+ else s=s.replace(suffix,'')
+ if(!/^(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3}|\d{1,3}(?: \d{3})+|\d{1,2}(?: \d{2})* \d{3})(?:\.\d{1,2})?$/.test(s))throw Error('Check amount formatting; enter one INR amount with up to two decimals.')
+ const normalized=sign+s.replace(/[, ]/g,'')
+ const [whole,fraction='']=normalized.replace(/^-/,'').split('.')
+ const n=Number(whole)*100+Number(fraction.padEnd(2,'0'))
+ if(!Number.isSafeInteger(n)||n>1e13)throw Error('Amount exceeds supported range.')
+ return {value:normalized,cents:sign?-n:n}
+}
+function extractAmount(t,p){
+ const rows=[...t.matchAll(new RegExp('^[ \\t\\u00a0\\u202f]*(?:'+p+')(?=[^a-z0-9_]|$)[ \\t\\u00a0\\u202f:#]*(.*)$','gim'))]
+ if(!rows.length)return ''
+ if(rows.length>1)return 'Review: multiple matching amounts'
+ const raw=rows[0][1].trim()
+ try{return parseAmount(raw).value}catch(e){return raw||'Review: missing amount'}
+}
 function extract(t){
  for(const [k,p] of Object.entries({...patterns,...amounts})){
  const m=t.match(new RegExp('^[ \\t]*(?:'+p+')(?=[ \\t:#-])[ \\t:#]*(.*)$','im'))
  let v=m?.[1].trim()||''
- if(k in amounts)v=v.match(/-?[\d,]+(?:\.\d+)?(?=\s*$)/)?.[0].replaceAll(',','')||''
+ if(k in amounts)v=extractAmount(t,p)
  inputs[k].value=v
  }
  $('lines').replaceChildren();line(inputs.Taxable.value,rules.get(inputs.Description.value.toLowerCase()))
@@ -70,8 +93,7 @@ function extract(t){
 }
 function cents(x){
  if(!x)return 0
- if(!/^-?(?:\d+|\d{1,3}(?:,\d{3})+|\d{1,2}(?:,\d{2})*,\d{3})(?:\.\d{1,2})?$/.test(x)||x.length>17)throw Error('Check amount formatting and use up to two decimals.')
- const n=Math.round(Number(x.replaceAll(',',''))*100);if(!Number.isSafeInteger(n)||Math.abs(n)>1e13)throw Error('Amount exceeds supported range.');return n
+ return parseAmount(x).cents
 }
 function validate(){
  $('approve').disabled=true;$('journal').textContent=''
@@ -79,7 +101,7 @@ function validate(){
  const d=Object.fromEntries(keys.map(k=>[k,inputs[k].value.trim()]))
  if(!d.Vendor||!d.Invoice||!d.Date||!d.Total||!d.Taxable)throw Error('Enter vendor, invoice number, date, taxable value and total.')
  if(records.some(x=>x.d.Vendor.toLowerCase()===d.Vendor.toLowerCase()&&x.d.Invoice.toLowerCase()===d.Invoice.toLowerCase()))throw Error('Already approved in this batch. Check the invoice number or skip.')
- for(const k in amounts){d[k]=cents(d[k]);if(k!=='Adjustment'&&d[k]<0)throw Error('Only positive bills supported.')}
+ for(const k in amounts){try{d[k]=cents(d[k])}catch(e){throw Error(k+': '+e.message)}if(k!=='Adjustment'&&d[k]<0)throw Error('Only positive bills supported.')}
  if(d.Total<=0||d.Taxable<=0||Object.keys(amounts).reduce((s,k)=>s+d[k],0)!==2*d.Total)throw Error('Taxable value + taxes + adjustment must equal the invoice total.')
  if(d.IGST&&(d.CGST||d.SGST))throw Error('Check mixed GST types.')
  const rows=[...$('lines').children].map(r=>[r.children[0].value.trim(),cents(r.children[1].value.trim()),0,r.children[2].value.trim()])
