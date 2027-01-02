@@ -18,7 +18,10 @@ Official website: https://casync.in/
 - [CASync Knowledge Centre | Free accounting procedures & finance guides](https://casync.in/knowledge.html): 24 free accounting and finance procedures with journal examples, reconciliation, AP, AR, GST, reporting and AI controls for Indian businesses.
 - [CASync Academy | AI courses for accounting & finance](https://casync.in/academy.html): Self-paced AI for Accounting, AP/AR & Reconciliation, and Financial Reporting & Close courses with fictional practice datasets and worked answers. Introductory fees from ₹999.
 
+- [CASync Invoice AI beta](https://casync.in/invoice.html): Browser-based invoice reader for fictional or redacted INR invoices, with user review, ledger allocation and Excel draft journals. No ERP posting or payments.
+
 ## Important context
+- Invoice AI processes selected files in the browser, loads processing libraries from jsDelivr and is not a confidential client-upload portal.
 - Course enrolment is manual through email or WhatsApp; fees are introductory and confirmed before purchase.
 - Educational information is not professional advice; confirm applicable tax and reporting rules with a qualified professional.
 - Older tax-period archive pages are not current guidance.
